@@ -1,0 +1,24 @@
+<view class="shell">
+ <view class="row top"><text>∿　六弦调音器</text><text class="small">A4 = 440 Hz</text></view>
+ <view class="panel {{ok?'good':''}}">
+  <view class="row meta"><text>标准调弦</text><text>{{running?'● 监听中':'○ 待机'}}</text></view>
+  <view class="note">{{note}}</view>
+  <view class="target">{{target}}</view>
+  <view class="scale">
+   <view class="tick {{item}}" xhs:for="{{ticks}}"></view>
+   <view class="needle" style="left:{{pos}}%"></view>
+  </view>
+  <view class="row labels"><text>−50</text><text>0</text><text>+50</text></view>
+  <view class="hint">{{hint}}</view>
+  <view class="meta">{{hz}}　{{offset}}</view>
+ </view>
+ <view class="row mode"><text>{{lock===-1?'自动选弦':'手动锁弦'}}</text><view class="auto" bindtap="select" data-i="-1">{{lock===-1?'点下方锁弦':'恢复自动'}}</view></view>
+ <view class="row">
+  <view xhs:for="{{strings}}" xhs:key="name" class="key {{active===index?'chosen':''}}" bindtap="select" data-i="{{index}}">
+   <view>{{item.name}}</view><view class="num">{{item.num}}弦</view>
+  </view>
+ </view>
+ <view class="actions row"><view class="play" bindtap="listen">▷ 听{{active===-1?'6':strings[active].num}}弦</view><view class="start" bindtap="toggle">{{running?'停止监听':'开始调音'}}</view></view>
+ <view class="error">{{error}}</view>
+ <view class="foot">从最粗的 6 弦开始，拨弦后等指针稳定。<view>麦克风仅用于本机测音，声音不上传。</view></view>
+</view>
