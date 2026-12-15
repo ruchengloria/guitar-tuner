@@ -112,9 +112,16 @@ html[lang=en] #inst{font-size:15px}
 html[lang=en] #ref{font-size:15px;flex-basis:94px}
 html[lang=en] #keys small{font-size:13px}
 @media(min-width:440px){header{display:flex}#lang{order:3;min-width:48px;padding-inline:7px}nav button{font-size:16px;padding-inline:10px}.brand{font-size:26px}}
+html[lang=en] .brand{font-size:clamp(21px,6vw,28px);letter-spacing:-.6px}
+@media(min-width:440px) and (max-width:510px),(min-width:620px){
+ html[lang=en] .brand{font-size:21px}
+ html[lang=en] .brand svg{width:29px}
+ html[lang=en] header{gap:6px}
+ html[lang=en] nav button{padding-inline:7px;font-size:15px}
+}
 </style>
 <main>
-<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 19Q1 1 6 4L16 10Q21 9 24 10L34 4Q39 3 36 19C45 41 -5 41 4 19Z" fill="#ffca85" stroke="#553b2a" stroke-width="2.3"/><path d="M11 20v3m18-3v3m-13 2q4 5 8 0" fill="none" stroke="#553b2a" stroke-linecap="round" stroke-width="2.6"/></svg><span data-en="Xianyin">弦音</span></div><button id="lang" type="button">EN</button>
+<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 19Q1 1 6 4L16 10Q21 9 24 10L34 4Q39 3 36 19C45 41 -5 41 4 19Z" fill="#ffca85" stroke="#553b2a" stroke-width="2.3"/><path d="M11 20v3m18-3v3m-13 2q4 5 8 0" fill="none" stroke="#553b2a" stroke-linecap="round" stroke-width="2.6"/></svg><span data-en="PurrTempo">弦音</span></div><button id="lang" type="button">EN</button>
 <nav><button id="tTab" class="on" data-en="Tuner">调音器</button><button id="mTab" data-en="Metronome">节拍器</button></nav></header>
 <section id="tune">
 <div class="row"><select id="inst" aria-label="选择乐器与定弦"></select><select id="ref" aria-label="A4 标准频率"></select></div>
@@ -424,7 +431,7 @@ function localize(){
  if(document.documentElement){
   document.documentElement.lang=en?'en':'zh-CN'
   document.querySelector('link[rel=manifest]').href=en?'./en.webmanifest':'./app.webmanifest'
-  document.title=en?'Xianyin · Tuner & Metronome':'弦音 · 调音器与节拍器'
+  document.title=en?'PurrTempo · Tuner & Metronome':'弦音 · 调音器与节拍器'
   for(const el of document.querySelectorAll('[data-en]')){
    el.dataset.zh??=el.textContent
    el.textContent=en?el.dataset.en:el.dataset.zh

@@ -109,3 +109,10 @@ html[lang=en] #inst{font-size:15px}
 html[lang=en] #ref{font-size:15px;flex-basis:94px}
 html[lang=en] #keys small{font-size:13px}
 @media(min-width:440px){header{display:flex}#lang{order:3;min-width:48px;padding-inline:7px}nav button{font-size:16px;padding-inline:10px}.brand{font-size:26px}}
+html[lang=en] .brand{font-size:clamp(21px,6vw,28px);letter-spacing:-.6px}
+@media(min-width:440px) and (max-width:510px),(min-width:620px){
+ html[lang=en] .brand{font-size:21px}
+ html[lang=en] .brand svg{width:29px}
+ html[lang=en] header{gap:6px}
+ html[lang=en] nav button{padding-inline:7px;font-size:15px}
+}

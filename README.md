@@ -1,4 +1,4 @@
-[Open Xianyin in English](https://ruchengloria.github.io/guitar-tuner/?lang=en) · [中文](https://ruchengloria.github.io/guitar-tuner/?lang=zh)
+[Open PurrTempo in English](https://ruchengloria.github.io/guitar-tuner/?lang=en) · [中文](https://ruchengloria.github.io/guitar-tuner/?lang=zh)
 
 Switch languages with the button in the header. Your device remembers the last choice. Both languages work offline after the initial download.
 

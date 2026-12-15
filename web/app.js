@@ -14,7 +14,7 @@ function localize(){
  if(document.documentElement){
   document.documentElement.lang=en?'en':'zh-CN'
   document.querySelector('link[rel=manifest]').href=en?'./en.webmanifest':'./app.webmanifest'
-  document.title=en?'Xianyin · Tuner & Metronome':'弦音 · 调音器与节拍器'
+  document.title=en?'PurrTempo · Tuner & Metronome':'弦音 · 调音器与节拍器'
   for(const el of document.querySelectorAll('[data-en]')){
    el.dataset.zh??=el.textContent
    el.textContent=en?el.dataset.en:el.dataset.zh
