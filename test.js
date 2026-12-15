@@ -16,11 +16,6 @@ for(const rate of [16000,44100,48000])for(const [i,s] of strings.entries())for(c
 assert.equal(detect(new Float32Array(2048),16000),0)
 console.log(count,max)
 const fs=require('fs'),vm=require('vm')
-const html=fs.readFileSync('docs/index.html','utf8')
-const root={addEventListener(){}}
-vm.runInNewContext(html.split('<script>')[1].split('</script>')[0],{location:{protocol:"file:"},document:{querySelector:()=>root,addEventListener(){}}})
-assert.equal(root.innerHTML.match(/class="key /g).length,6)
-console.log(root.innerHTML.slice(-470))
 let page,frame
 const rec={onFrameRecorded(fn){frame=fn},onStart(){},onStop(){},onError(){},start(){},stop(){}}
 global.xhs={getRecorderManager:()=>rec}
@@ -42,3 +37,60 @@ assert(page.data.hint.includes('拧紧'))
 page.onHide()
 assert(!page.data.running)
 console.log('reference tones and page flow passed')
+const dsp=vm.runInNewContext(fs.readFileSync('web/audio.js','utf8')+';({pitch,midi,note,presets,tickSeconds})')
+let errors=[],peak=0,tests=0
+for(let m=20;m<=96;m++)for(const rate of [16000,44100,48000,96000])for(const c of [-15,0,10]){
+ const f=440*2**((m-69+c/100)/12)
+ const a=Float32Array.from({length:2**Math.ceil(Math.log2(rate*.13))},(_,i)=>{
+  const p=2*Math.PI*f*i/rate
+  return .2*Math.sin(p)+.28*Math.sin(2*p)+.1*Math.sin(3*p)+.002*Math.sin(i*i)
+ })
+ const measured=dsp.pitch(a,rate),err=Math.abs(1200*Math.log2(measured/f))
+ tests++
+ if(err>3)errors.push([m,rate,c,measured,err])
+ else peak=Math.max(peak,err)
+}
+console.log(tests,errors.length,peak,errors.slice(-6),Object.keys(dsp.presets).length)
+for(const notes of Object.values(dsp.presets))if(notes)for(const n of notes.split(' '))assert(Number.isFinite(dsp.midi(n)))
+assert.equal(dsp.tickSeconds(120,'4/4'),.5)
+assert.equal(dsp.tickSeconds(120,'6/8'),1/6)
+assert.equal(dsp.pitch(new Float32Array(8192),48000),0)
+assert.equal(errors.length,0)
+// Exercise the shipped page with a fake audio clock and microphone.
+async function testPage(){
+ const elements={},tones=[],tasks=new Map()
+ let stopped=false,time=0
+ function element(){
+  return {children:[],classList:{toggle(){}},style:{},append(el){this.children.push(el)},replaceChildren(){this.children=[]},add(){},hidden:false,checked:true}
+ }
+ function get(id){return elements[id]||(elements[id]=element())}
+ class Audio{
+  constructor(){this.state='running';this.currentTime=0;this.sampleRate=48000}
+  createOscillator(){const o={frequency:{},connect(){},start(t){tones.push([this.frequency.value,t])},stop(){}};return o}
+  createGain(){return {connect(){},gain:{setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}}}}
+  createAnalyser(){return {}}
+  createMediaStreamSource(){return {connect(){}}}
+ }
+ const track={stop(){stopped=true}}
+ const box={document:{getElementById:get,createElement:element,addEventListener(){}},location:{protocol:'file:'},window:{AudioContext:Audio},Option:class{},navigator:{mediaDevices:{getUserMedia:async()=>({getTracks:()=>[track],getAudioTracks:()=>[track]})}},performance:{now:()=>time},setInterval(f){tasks.set(f,f);return f},clearInterval(f){tasks.delete(f)},setTimeout(){}}
+ const page=fs.readFileSync('docs/index.html','utf8').split('<script>')[1].split('</script>')[0]
+ vm.runInNewContext(page,box)
+ for(const title of Object.keys(dsp.presets)){
+  get('inst').value=title;get('inst').onchange()
+  if(dsp.presets[title])assert.equal(get('keys').children.length,dsp.presets[title].split(' ').length)
+ }
+ await get('start').onclick()
+ get('mTab').onclick()
+ assert(stopped)
+ for(time=0;time<=1500;time+=500)get('tap').onclick()
+ assert.equal(get('bpm').value,120)
+ await get('run').onclick()
+ assert.equal(tones[0][0],1450)
+ vm.runInNewContext('ctx.currentTime=.5;schedule()',box)
+ assert.equal(tones[1][0],900)
+ assert.equal(tones[1][1]-tones[0][1],.5)
+ get('tTab').onclick()
+ assert.equal(tasks.size,0)
+ console.log('controls, tap, beats, mic shutdown passed')
+}
+testPage().catch(e=>{console.error(e);process.exitCode=1})

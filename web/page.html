@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f3ea"><link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><title>弦音 · 调音器与节拍器</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f3ea;color:#18392e;margin:0;font:16px system-ui,sans-serif}main{width:min(100%,490px);padding:20px 18px 34px;margin:auto}header,.row,nav,.controls{display:flex;align-items:center;justify-content:space-between;gap:9px}header{font:bold 21px system-ui;margin-bottom:20px}small,details,footer{font:13px/1.65 system-ui;color:#536358}
+button,select,input{font:inherit;color:inherit;border:1px solid #deded2;background:#fffdf8;border-radius:14px;padding:11px;min-width:0;min-height:46px;accent-color:#367655}button,select{cursor:pointer;font-weight:600}button:active{transform:scale(.97)}nav{background:#e6e6da;border-radius:18px;padding:4px;margin-bottom:16px}nav button{border:0;background:none;flex:1}nav .on,.active,.play{color:white;background:#203d33}select{width:100%}#ref{width:78px;font-size:15px}
+.panel{background:linear-gradient(150deg,#284d40,#10251e);color:#fffaeb;border-radius:28px;text-align:center;padding:20px 24px;margin:14px 0;box-shadow:0 8px 16px #19382b18;font-variant-numeric:tabular-nums}
+.panel .row,.sub{color:#c3d6cb;font-size:14px}.big{font:bold 84px/1.15 Georgia,serif;letter-spacing:-3px}#hint{font-weight:600;color:#ffc194;margin:14px 0 5px}.ok #hint,.ok .big{color:#c2f483}
+.scale{position:relative;height:42px;margin:22px 0 5px;background:linear-gradient(90deg,transparent 45%,#cef88833 45% 55%,transparent 55%),repeating-linear-gradient(90deg,#adc2af 0 1px,transparent 1px 2.5%) center/100% 14px no-repeat,repeating-linear-gradient(90deg,#d0e1d4 0 1px,transparent 1px 12.5%) center/100% 30px no-repeat}
+#pin{position:absolute;left:50%;width:4px;background:#ffa46e;border-radius:5px;height:100%;margin-left:-2px;transition:left .09s}.ok #pin{background:#c2f483}
+#keys{display:grid;gap:6px;margin:8px 0 14px}#keys button{padding:10px 0;font-size:18px}#keys small{display:block;color:inherit;font-size:12px;font-weight:400}#auto{background:none;border:0;font-size:14px;text-decoration:underline}
+.controls button{flex:1;border:0;border-radius:28px;min-height:54px}.controls .go,.go{background:#b6ee79;flex:1.6;font-weight:700}
+details,footer{text-align:center;margin-top:18px}summary{cursor:pointer}#warn{color:#a04421;text-align:center;font-size:14px}#bpm{background:none;color:inherit;text-align:center;width:100%;border:none;appearance:textfield;padding:8px 0}#bpm::-webkit-inner-spin-button{appearance:none}
+#lights{display:flex;justify-content:center;gap:12px;margin:22px auto 10px}#lights i{background:#557466;width:25px;height:25px;border-radius:50%}#lights .lit{background:#c2f483;box-shadow:0 0 15px #b6ee7969}#lights .strong{background:#ffad74}#range{width:100%}#met .controls{margin-top:20px}#edit input{width:100%;margin:8px 0}
+[hidden]{display:none!important}
+</style>
+<main>
+<header>∿ 弦音 <small>调音器 &amp; 节拍器</small></header>
+<nav><button id="tTab" class="on">调音器</button><button id="mTab">节拍器</button></nav>
+<section id="tune">
+<div class="row"><select id="inst" aria-label="选择乐器与定弦"></select><select id="ref" aria-label="A4 标准频率"></select></div>
+<form id="edit" hidden><input id="notes" aria-label="自定义音名" placeholder="例如 D2 A2 D3 G3 A3 D4"><div class="row"><small>按弦序输入，空格分隔，G#0 至 C7</small><button>应用</button></div></form>
+<div class="panel" id="face">
+<div class="row"><span id="status">○ 待机</span><span id="standard"></span></div>
+<div id="name" class="big">—</div><div id="goal"></div>
+<div class="scale"><i id="pin"></i></div><div class="row"><span>−50</span><span>0</span><span>+50</span></div>
+<div id="hint"></div><div id="value" class="sub"></div>
+</div>
+<div class="row"><small id="mode"></small><button id="auto">恢复自动</button></div>
+<div id="keys"></div>
+<div class="controls"><button id="hear" class="play">▷ 参考音</button><button id="start" class="go">开始调音</button></div>
+<footer id="help"></footer>
+</section>
+<section id="met" hidden>
+<div class="panel"><div class="row"><span id="pulse">准备</span><span>BPM</span></div>
+<input type="number" id="bpm" class="big" min="30" max="260" value="100" aria-label="每分钟拍数">
+<div id="unit" class="sub"></div><div id="lights"></div></div>
+<div class="row"><button id="minus">− 1</button><input type="range" aria-label="速度" id="range" min="30" max="260" value="100"><button id="plus">＋ 1</button></div>
+<div class="row"><select id="sig" style="width:45%" aria-label="拍号"><option>2/4</option><option>3/4</option><option selected>4/4</option><option>5/4</option><option>6/8</option><option>7/4</option></select><label class="row"><input type="checkbox" id="accent" checked>首拍重音</label></div>
+<div class="controls"><button id="tap" class="play">点按测速</button><button id="run" class="go">开始节拍</button></div>
+<footer id="tapInfo">跟着音乐连续点按，取最近几拍的平均速度。</footer>
+</section>
+<p id="warn" role="alert"></p>
+<details><summary id="offline">离线使用说明</summary>首次联网打开，等到显示「离线可用」。用 Safari 分享菜单或 Chrome 菜单添加到主屏幕，再从主屏幕联网打开一次。清除缓存后需重新联网。麦克风声音只在本机处理。</details>
+</main><script>
+/*CODE*/
+</script></html>
