@@ -97,13 +97,35 @@ details a{color:var(--pine)}
 #keys button{white-space:nowrap}
 @media(max-width:355px){#keys button{font-size:18px}#goal{font-size:14px;padding:3px 6px}}
 @media(max-width:410px){#keys button{font-size:clamp(16px,5.35vw,22px)}}
+header{display:grid;grid-template-columns:1fr auto;gap:12px}
+nav{grid-column:1/-1}
+#lang{min-width:61px;min-height:38px;padding:4px 13px;font-size:18px;background:#d9ebd6}
+:lang(en) .brand{letter-spacing:0}
+html[lang=en] .controls button{font-size:clamp(15px,4.2vw,19px);letter-spacing:0;padding-inline:5px}
+html[lang=en] #met .controls button{flex:1}
+html[lang=en] #goal{font-size:clamp(11px,3.3cqw,15px);padding:4px 6px}
+html[lang=en] #hint{font-size:clamp(15px,4.35vw,19px);letter-spacing:0}
+html[lang=en] #sig{max-width:34%}
+html[lang=en] label{font-size:15px}
+html[lang=en] #mode,html[lang=en] footer,html[lang=en] details,html[lang=en] #unit{font-size:14px}
+html[lang=en] #inst{font-size:15px}
+html[lang=en] #ref{font-size:15px;flex-basis:94px}
+html[lang=en] #keys small{font-size:13px}
+@media(min-width:440px){header{display:flex}#lang{order:3;min-width:48px;padding-inline:7px}nav button{font-size:16px;padding-inline:10px}.brand{font-size:26px}}
+html[lang=en] .brand{font-size:clamp(21px,6vw,28px);letter-spacing:-.6px}
+@media(min-width:440px) and (max-width:510px),(min-width:620px){
+ html[lang=en] .brand{font-size:21px}
+ html[lang=en] .brand svg{width:29px}
+ html[lang=en] header{gap:6px}
+ html[lang=en] nav button{padding-inline:7px;font-size:15px}
+}
 </style>
 <main>
-<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 19Q1 1 6 4L16 10Q21 9 24 10L34 4Q39 3 36 19C45 41 -5 41 4 19Z" fill="#ffca85" stroke="#553b2a" stroke-width="2.3"/><path d="M11 20v3m18-3v3m-13 2q4 5 8 0" fill="none" stroke="#553b2a" stroke-linecap="round" stroke-width="2.6"/></svg>弦音</div>
-<nav><button id="tTab" class="on">调音器</button><button id="mTab">节拍器</button></nav></header>
+<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 19Q1 1 6 4L16 10Q21 9 24 10L34 4Q39 3 36 19C45 41 -5 41 4 19Z" fill="#ffca85" stroke="#553b2a" stroke-width="2.3"/><path d="M11 20v3m18-3v3m-13 2q4 5 8 0" fill="none" stroke="#553b2a" stroke-linecap="round" stroke-width="2.6"/></svg><span data-en="PurrTempo">弦音</span></div><button id="lang" type="button">EN</button>
+<nav><button id="tTab" class="on" data-en="Tuner">调音器</button><button id="mTab" data-en="Metronome">节拍器</button></nav></header>
 <section id="tune">
 <div class="row"><select id="inst" aria-label="选择乐器与定弦"></select><select id="ref" aria-label="A4 标准频率"></select></div>
-<form id="edit" hidden><input id="notes" aria-label="自定义音名" placeholder="例如 D2 A2 D3 G3 A3 D4"><div class="row"><small>按弦序输入，空格分隔，G#0 至 C7</small><button>应用</button></div></form>
+<form id="edit" hidden><input id="notes" aria-label="自定义音名" placeholder="例如 D2 A2 D3 G3 A3 D4"><div class="row"><small data-en="Enter notes in string order, separated by spaces (G#0 to C7).">按弦序输入，空格分隔，G#0 至 C7</small><button data-en="Apply">应用</button></div></form>
 <div class="panel" id="face">
 <div class="scene"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" class="shore" aria-hidden="true">
 <defs>
@@ -156,7 +178,7 @@ details a{color:var(--pine)}
 <div class="scale"><i id="pin"></i></div><div class="row"><span>−50</span><span>0</span><span>+50</span></div>
 <div id="hint"></div><div id="value" class="sub"></div></div>
 </div>
-<div class="row"><small id="mode"></small><button id="auto">恢复自动</button></div>
+<div class="row"><small id="mode"></small><button id="auto" data-en="Auto">恢复自动</button></div>
 <div id="keys"></div>
 <div class="controls"><button id="hear" class="play">▷ 参考音</button><button id="start" class="go">开始调音</button></div>
 <span id="standard" style="text-align:center"></span><footer id="help"></footer>
@@ -212,12 +234,12 @@ details a{color:var(--pine)}
 <input type="number" id="bpm" class="big" min="30" max="260" value="100" aria-label="每分钟拍数">
 <b>BPM</b></div></div><div class="meter"><div id="unit" class="sub"></div><div id="lights"></div></div></div>
 <div class="row"><button id="minus">− 1</button><input type="range" aria-label="速度" id="range" min="30" max="260" value="100"><button id="plus">＋ 1</button></div>
-<div class="row"><select id="sig" style="width:45%" aria-label="拍号"><option>2/4</option><option>3/4</option><option selected>4/4</option><option>5/4</option><option>6/8</option><option>7/4</option></select><label class="row"><input type="checkbox" id="accent" checked>首拍重音</label></div>
-<div class="controls"><button id="tap" class="play">点按测速</button><button id="run" class="go">开始节拍</button></div>
+<div class="row"><select id="sig" style="width:45%" aria-label="拍号"><option>2/4</option><option>3/4</option><option selected>4/4</option><option>5/4</option><option>6/8</option><option>7/4</option></select><label class="row"><input type="checkbox" id="accent" checked><span data-en="Accent beat 1">首拍重音</span></label></div>
+<div class="controls"><button id="tap" class="play" data-en="Tap tempo">点按测速</button><button id="run" class="go">开始节拍</button></div>
 <footer id="tapInfo">跟着音乐连续点按，取最近几拍的平均速度。</footer>
 </section>
 <p id="warn" role="alert"></p>
-<details><summary id="offline">离线使用说明</summary>首次联网打开，等到显示「离线可用」。用 Safari 分享菜单或 Chrome 菜单添加到主屏幕，再从主屏幕联网打开一次。清除缓存后需重新联网。麦克风声音只在本机处理。<br>手写字形源自小赖字体 · <a href="./OFL.txt">字体许可</a></details>
+<details><summary id="offline">离线使用说明</summary><span data-en="Wait for “Offline ready”. Add this page to your home screen in Safari or Chrome and open it once while online. If the cache is cleared, reconnect to download it again. Microphone audio stays on your device.">首次联网打开，等到显示「离线可用」。用 Safari 分享菜单或 Chrome 菜单添加到主屏幕，再从主屏幕联网打开一次。清除缓存后需重新联网。麦克风声音只在本机处理。</span><br><span data-en="Xiaolai font · ">手写字形源自小赖字体 · </span><a href="./OFL.txt" data-en="Font license">字体许可</a></details>
 </main><script>
 const bank={
 '吉他':{
@@ -291,18 +313,157 @@ function pitch(x,sr){
 }
 function tickSeconds(bpm,signature){return 60/bpm*(signature==='6/8'?1/3:1)}
 
+const english={
+ "吉他": "Guitars",
+ "低音": "Low",
+ "弓弦": "Bowed strings",
+ "弹拨与筝琴": "Plucked strings",
+ "通用": "Other",
+ "木吉他 · 标准": "Acoustic guitar",
+ "电吉他 · 标准": "Electric guitar",
+ "古典吉他": "Classical guitar",
+ "吉他 · Drop D": "Guitar · Drop D",
+ "吉他 · 降半音": "Guitar · Half step down",
+ "吉他 · 降全音": "Guitar · Whole step down",
+ "电吉他 · Drop C": "Electric guitar · Drop C",
+ "吉他 · DADGAD": "Guitar · DADGAD",
+ "吉他 · Open G": "Guitar · Open G",
+ "吉他 · Open D": "Guitar · Open D",
+ "七弦电吉他": "7-string electric",
+ "八弦电吉他": "8-string electric",
+ "十二弦吉他 · 成对": "12-string guitar · Pairs",
+ "四弦贝斯": "4-string bass",
+ "五弦贝斯": "5-string bass",
+ "六弦贝斯": "6-string bass",
+ "贝斯 · Drop D": "Bass · Drop D",
+ "低音提琴": "Double bass",
+ "五弦低音提琴": "5-string double bass",
+ "小提琴": "Violin",
+ "中提琴": "Viola",
+ "大提琴": "Cello",
+ "马头琴 · F / B♭": "Morin khuur · F / Bb",
+ "马头琴 · G / C": "Morin khuur · G / C",
+ "二胡": "Erhu",
+ "中胡": "Zhonghu",
+ "高胡": "Gaohu",
+ "尤克里里 · 高 G": "Ukulele · High G",
+ "尤克里里 · 低 G": "Ukulele · Low G",
+ "男中音尤克里里": "Baritone ukulele",
+ "曼陀林 · 弦组": "Mandolin · Courses",
+ "曼陀拉 · 弦组": "Mandola · Courses",
+ "八度曼陀林 · 弦组": "Octave mandolin · Courses",
+ "五弦班卓 · Open G": "5-string banjo · Open G",
+ "四弦班卓 · 男高音": "Tenor banjo",
+ "琵琶": "Pipa",
+ "中阮": "Zhongruan",
+ "柳琴": "Liuqin",
+ "古琴 · 正调参考": "Guqin · Standard",
+ "古筝 · 21 弦 D 调": "Guzheng · 21 strings in D",
+ "十二平均律 · 自由测音": "Chromatic tuner",
+ "自定义定弦": "Custom tuning",
+ "▷ 听 ": "▷ Play ",
+ "目标 ": "Target ",
+ "自动识别琴弦": "Auto detect",
+ "自动识别音名": "Chromatic",
+ "一次只奏一根弦": "Play one string at a time",
+ "已调准 ✓": "In tune ✓",
+ "偏差较大，请核对弦和八度": "Check the string and octave",
+ "偏低 · 调高一点": "Flat · Tune up",
+ "偏高 · 调低一点": "Sharp · Tune down",
+ " 音分": " cents",
+ "等待琴音": "Waiting for a note",
+ "自由测音 · 十二平均律": "Chromatic · Equal temperament",
+ "自动选弦 · 点音名锁弦": "Auto detect · Tap a note to lock",
+ "手动锁弦": "String locked",
+ "高音": "High",
+ "组": " pair",
+ "列": "",
+ "第": "",
+ "弦": "",
+ "定弦仅供参考，请先核对琴型、音名和八度。": "Check your instrument, notes and octaves before tuning.",
+ "按最近的半音显示偏差。也可选自定义定弦。": "Shows the nearest semitone. You can also choose a custom tuning.",
+ "轻奏空弦，等指针稳定后微调。": "Play an open string and let the needle settle.",
+ " 声音仅在本机处理。": " Audio stays on your device.",
+ "请输入 1–88 个音名，例如 G2 C3 F#3 Bb3": "Enter 1–88 notes, for example G2 C3 F#3 Bb3.",
+ "开始调音": "Start tuning",
+ "○ 待机": "○ Ready",
+ "请检查系统音频设置": "Check your audio settings.",
+ "停止监听": "Stop",
+ "请求麦克风": "Allow mic",
+ "● 监听中": "● Listening",
+ "请用 Safari 或 Chrome 打开，并在系统和浏览器中允许麦克风。": "Open in Safari or Chrome and allow microphone access in your browser and device settings.",
+ "再点一次测速度": "Tap again to set the tempo",
+ "已测得 ": "Tempo: ",
+ "准备": "Ready",
+ "第 ": "Beat ",
+ " 拍": "",
+ "开始节拍": "Start",
+ "停止节拍": "Stop",
+ "请检查声音设置": "Check your audio settings.",
+ "附点四分音符 / 分钟 · 每拍三响": "Dotted quarter notes per minute · 3 clicks per beat",
+ "四分音符 / 分钟": "Quarter notes per minute",
+ "✓ 离线可用 · 添加到主屏幕": "✓ Offline ready · Add to home screen",
+ "离线缓存未完成 · 查看说明": "Offline setup incomplete · Help",
+ "离线使用说明": "Offline setup",
+ "跟着音乐连续点按，取最近几拍的平均速度。": "Tap along to average the last few beats.",
+ "选择乐器与定弦": "Instrument and tuning",
+ "A4 标准频率": "A4 reference frequency",
+ "自定义音名": "Custom notes",
+ "每分钟拍数": "Beats per minute",
+ "速度": "Tempo",
+ "拍号": "Time signature",
+ "例如 D2 A2 D3 G3 A3 D4": "Example: D2 A2 D3 G3 A3 D4"
+}
+
 const $=id=>document.getElementById(id)
 const read=(key,d)=>{try{return localStorage.getItem('tuner:'+key)||d}catch{return d}}
 function save(key,v){try{localStorage.setItem('tuner:'+key,v)}catch{}}
 const inst=$('inst'),ref=$('ref'),keys=$('keys'),sig=$('sig')
 let strings=[],lock=-1,active=-1,historyHz=[],ctx,stream,listenTimer,session=0,running=false,tone
 function warn(msg=''){$('warn').textContent=msg}
-for(const [label,group] of Object.entries(bank)){
+const preferred=typeof navigator!=='undefined' && /^en/i.test(navigator.language)?'en':'zh'
+const requested=typeof URLSearchParams==='undefined'?null:new URLSearchParams(location.search).get('lang')
+let en=(['zh','en'].includes(requested)?requested:read('lang',preferred))==='en'
+if(requested==='zh'||requested==='en')save('lang',requested)
+const tr=s=>en?(english[s]??s):s
+let offlineText='离线使用说明'
+function localize(){
+ if(document.documentElement){
+  document.documentElement.lang=en?'en':'zh-CN'
+  document.querySelector('link[rel=manifest]').href=en?'./en.webmanifest':'./app.webmanifest'
+  document.title=en?'PurrTempo · Tuner & Metronome':'弦音 · 调音器与节拍器'
+  for(const el of document.querySelectorAll('[data-en]')){
+   el.dataset.zh??=el.textContent
+   el.textContent=en?el.dataset.en:el.dataset.zh
+  }
+  for(const el of document.querySelectorAll('[aria-label],[placeholder]')){
+   for(const key of ['aria-label','placeholder'])if(el.hasAttribute(key)){
+    const original='data-original-'+key
+    if(!el.hasAttribute(original))el.setAttribute(original,el.getAttribute(key))
+    el.setAttribute(key,tr(el.getAttribute(original)))
+   }
+  }
+ }
+ $('lang').textContent=en?'中文':'EN'
+ $('lang').title=en?'切换到中文':'Switch to English'
+ $('offline').textContent=tr(offlineText)
+ $('tapInfo').textContent=tr('跟着音乐连续点按，取最近几拍的平均速度。')
+ $('run').textContent=tr(playing?'停止节拍':'开始节拍')
+ $('start').textContent=tr(running?'停止监听':'开始调音')
+ $('status').textContent=tr(!running?'○ 待机':stream?'● 监听中':'请求麦克风')
+ $('unit').textContent=tr(sig.value==='6/8'?'附点四分音符 / 分钟 · 每拍三响':'四分音符 / 分钟')
+ if(!playing)light(-1)
+}
+function options(){
+ inst.replaceChildren()
+ for(const [label,group] of Object.entries(bank)){
  const opt=document.createElement('optgroup')
- opt.label=label
- for(const title of Object.keys(group))opt.append(new Option(title,title))
+ opt.label=en&&label==='低音'?'Bass':tr(label)
+ for(const title of Object.keys(group))opt.append(new Option(tr(title),title))
  inst.append(opt)
 }
+}
+options()
 inst.value=read('inst',Object.keys(presets)[0])
 if(!inst.value)inst.selectedIndex=0
 for(let hz=415;hz<=466;hz++)ref.add(new Option(hz+' Hz',hz))
@@ -312,7 +473,7 @@ function freq(m){return +ref.value*2**((m-69)/12)}
 function highlight(i){
  active=i
  Array.from(keys.children).forEach((b,k)=>b.classList.toggle('active',k===i))
- $('hear').textContent='▷ 听 '+(strings[i<0?0:i]||'A4')
+ $('hear').textContent=tr('▷ 听 ')+(strings[i<0?0:i]||'A4')
 }
 function display(f){
  const m=f?69+12*Math.log2(f/ref.value):0
@@ -323,15 +484,15 @@ function display(f){
  const ok=!!f&&Math.abs(c)<=5
  $('face').classList.toggle('ok',ok)
  $('name').textContent=name||'♫'
- $('goal').textContent=name?'目标 '+freq(target).toFixed(2)+' Hz':strings.length?'自动识别琴弦':'自动识别音名'
+ $('goal').textContent=name?tr('目标 ')+freq(target).toFixed(2)+' Hz':strings.length?tr('自动识别琴弦'):tr('自动识别音名')
  $('pin').style.left=(f?50+Math.max(-50,Math.min(50,c)):50)+'%'
- $('hint').textContent=!f?'一次只奏一根弦':ok?'已调准 ✓':Math.abs(c)>150?'偏差较大，请核对弦和八度':c<0?'偏低 · 调高一点':'偏高 · 调低一点'
- $('value').textContent=f?f.toFixed(2)+' Hz　'+(c>0?'+':'')+c+' 音分':'等待琴音'
+ $('hint').textContent=!f?tr('一次只奏一根弦'):ok?tr('已调准 ✓'):Math.abs(c)>150?tr('偏差较大，请核对弦和八度'):c<0?tr('偏低 · 调高一点'):tr('偏高 · 调低一点')
+ $('value').textContent=f?f.toFixed(2)+' Hz　'+(c>0?'+':'')+c+tr(' 音分'):tr('等待琴音')
  if(active!==i)highlight(i)
 }
 function choose(i){
  lock=i;historyHz=[]
- $('mode').textContent=!strings.length?'自由测音 · 十二平均律':i<0?'自动选弦 · 点音名锁弦':'手动锁弦'
+ $('mode').textContent=!strings.length?tr('自由测音 · 十二平均律'):i<0?tr('自动选弦 · 点音名锁弦'):tr('手动锁弦')
  $('auto').hidden=i<0
  highlight(i);display(0)
 }
@@ -347,18 +508,18 @@ function setup(){
  strings.forEach((s,i)=>{
   const b=document.createElement('button'),num=document.createElement('small')
   b.textContent=s
-  num.textContent=/马头琴/.test(title)?(i?'高音':'低音'):title.includes('弦组')?(n-i)+'组':ascending?'第'+(i+1)+'列':(n-i)+'弦'
-  if(title.includes('古琴'))num.textContent=(i+1)+'弦'
+  num.textContent=/马头琴/.test(title)?(i?tr('高音'):tr('低音')):title.includes('弦组')?(en?'P'+(n-i):(n-i)+'组'):ascending?tr('第')+(i+1)+tr('列'):(n-i)+tr('弦')
+  if(title.includes('古琴'))num.textContent=(i+1)+tr('弦')
   b.append(num);b.onclick=()=>{stopTone();choose(i)};keys.append(b)
  })
  $('standard').textContent='A4 = '+ref.value+' Hz'
- $('help').textContent=(/马头琴|古琴|古筝|十二弦/.test(title)?'定弦仅供参考，请先核对琴型、音名和八度。':!n?'按最近的半音显示偏差。也可选自定义定弦。':'轻奏空弦，等指针稳定后微调。')+' 声音仅在本机处理。'
+ $('help').textContent=(/马头琴|古琴|古筝|十二弦/.test(title)?tr('定弦仅供参考，请先核对琴型、音名和八度。'):!n?tr('按最近的半音显示偏差。也可选自定义定弦。'):tr('轻奏空弦，等指针稳定后微调。'))+tr(' 声音仅在本机处理。')
  choose(-1)
 }
 $('edit').onsubmit=e=>{
  e.preventDefault()
  const parts=$('notes').value.trim().replaceAll('♭','b').replaceAll('♯','#').split(/[，,\s]+/)
- if(parts.length>88||!parts.every(s=>midi(s)>=20&&midi(s)<=96))return warn('请输入 1–88 个音名，例如 G2 C3 F#3 Bb3')
+ if(parts.length>88||!parts.every(s=>midi(s)>=20&&midi(s)<=96))return warn(tr('请输入 1–88 个音名，例如 G2 C3 F#3 Bb3'))
  stopTone();warn();save('custom',parts.map(s=>s[0].toUpperCase()+s.slice(1)).join(' '));setup()
 }
 inst.onchange=()=>{stopTone();warn();save('inst',inst.value);setup()}
@@ -384,7 +545,7 @@ function stop(){
  session++;clearInterval(listenTimer);stopTone()
  if(stream)stream.getTracks().forEach(t=>t.stop())
  stream=null;running=false
- $('start').textContent='开始调音';$('status').textContent='○ 待机'
+ $('start').textContent=tr('开始调音');$('status').textContent=tr('○ 待机')
  choose(lock)
 }
 $('hear').onclick=async()=>{
@@ -395,13 +556,13 @@ $('hear').onclick=async()=>{
  try{
   await audio()
   if(id===session)tone=sound(freq(midi(strings[i]||'A4')),ctx.currentTime,2,.28,'triangle')
- }catch{warn('请检查系统音频设置')}
+ }catch{warn(tr('请检查系统音频设置'))}
 }
 $('start').onclick=async()=>{
  if(running)return stop()
  stopTone();warn();running=true
  const id=++session
- $('start').textContent='停止监听';$('status').textContent='请求麦克风'
+ $('start').textContent=tr('停止监听');$('status').textContent=tr('请求麦克风')
  try{
   await audio()
   if(id!==session)return
@@ -413,14 +574,14 @@ $('start').onclick=async()=>{
   a.fftSize=Math.min(32768,2**Math.ceil(Math.log2(ctx.sampleRate*.13)))
   ctx.createMediaStreamSource(s).connect(a)
   const buffer=new Float32Array(a.fftSize)
-  $('status').textContent='● 监听中'
+  $('status').textContent=tr('● 监听中')
   listenTimer=setInterval(()=>{
    a.getFloatTimeDomainData(buffer)
    historyHz.push(pitch(buffer,ctx.sampleRate))
    if(historyHz.length>3)historyHz.shift()
    display(historyHz.slice().sort((a,b)=>a-b)[Math.floor(historyHz.length/2)])
   },85)
- }catch{if(id===session){stop();warn('请用 Safari 或 Chrome 打开，并在系统和浏览器中允许麦克风。')}}
+ }catch{if(id===session){stop();warn(tr('请用 Safari 或 Chrome 打开，并在系统和浏览器中允许麦克风。'))}}
 }
 let speed=100,taps=[],playing=false,next=0,beat=0,timer,epoch=0
 const clicks=new Set()
@@ -439,16 +600,16 @@ $('tap').onclick=()=>{
  if(now-taps[taps.length-1]>2200)taps=[]
  taps.push(now);if(taps.length>7)taps.shift()
  if(taps.length>1)bpm(60000*(taps.length-1)/(now-taps[0]))
- $('tapInfo').textContent=taps.length===1?'再点一次测速度':'已测得 '+speed+' BPM'
+ $('tapInfo').textContent=taps.length===1?tr('再点一次测速度'):tr('已测得 ')+speed+' BPM'
 }
 function light(i){
  Array.from($('lights').children).forEach((el,j)=>el.className=j!==i?'':i===0&&$('accent').checked?'lit strong':'lit')
- $('pulse').textContent=i<0?'准备':'第 '+(i+1)+' 拍'
+ $('pulse').textContent=i<0?tr('准备'):tr('第 ')+(i+1)+tr(' 拍')
 }
 function end(){
  epoch++;playing=false;clearInterval(timer)
  clicks.forEach(o=>o.stop());clicks.clear()
- $('run').textContent='开始节拍';light(-1)
+ $('run').textContent=tr('开始节拍');light(-1)
 }
 function schedule(){
  if(next<ctx.currentTime-.05)next=ctx.currentTime+.015
@@ -463,19 +624,19 @@ function schedule(){
 }
 async function startBeat(){
  const id=++epoch
- playing=true;warn();$('run').textContent='停止节拍'
+ playing=true;warn();$('run').textContent=tr('停止节拍')
  try{
   await audio()
   if(id!==epoch)return
   beat=0;next=ctx.currentTime+.04;schedule();timer=setInterval(schedule,25)
- }catch{end();warn('请检查声音设置')}
+ }catch{end();warn(tr('请检查声音设置'))}
 }
 $('run').onclick=()=>playing?end():startBeat()
 sig.value=read('signature','4/4')
 sig.onchange=()=>{
  const restart=playing
  end();save('signature',sig.value)
- $('unit').textContent=sig.value==='6/8'?'附点四分音符 / 分钟 · 每拍三响':'四分音符 / 分钟'
+ $('unit').textContent=sig.value==='6/8'?tr('附点四分音符 / 分钟 · 每拍三响'):tr('四分音符 / 分钟')
  $('lights').innerHTML='<i></i>'.repeat(parseInt(sig.value))
  if(restart)startBeat()
 }
@@ -487,11 +648,20 @@ function tab(m){
  $('tTab').classList.toggle('on',!m);$('mTab').classList.toggle('on',m)
 }
 $('tTab').onclick=()=>tab(false);$('mTab').onclick=()=>tab(true)
+localize()
+$('lang').onclick=()=>{
+ const selected=inst.value,held=lock
+ en=!en
+ const lang=en?'en':'zh'
+ save('lang',lang)
+ try{const url=new URL(location.href);url.searchParams.set('lang',lang);window.history.replaceState(null,'',url)}catch{}
+ options();inst.value=selected;setup();choose(held);warn();localize()
+}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();end()}})
 if(location.protocol!=='file:'&&'serviceWorker' in navigator){
  navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{
-  if(await caches.match('./index.html'))$('offline').textContent='✓ 离线可用 · 添加到主屏幕'
- }).catch(()=>{$('offline').textContent='离线缓存未完成 · 查看说明'})
+  if(await caches.match('./index.html'))$('offline').textContent=tr(offlineText='✓ 离线可用 · 添加到主屏幕')
+ }).catch(()=>{$('offline').textContent=tr(offlineText='离线缓存未完成 · 查看说明')})
 }
 
 </script></html>
