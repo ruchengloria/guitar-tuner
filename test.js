@@ -74,7 +74,23 @@ async function testPage(){
  const track={stop(){stopped=true}}
  const box={document:{getElementById:get,createElement:element,addEventListener(){}},location:{protocol:'file:'},window:{AudioContext:Audio},Option:class{},navigator:{mediaDevices:{getUserMedia:async()=>({getTracks:()=>[track],getAudioTracks:()=>[track]})}},performance:{now:()=>time},setInterval(f){tasks.set(f,f);return f},clearInterval(f){tasks.delete(f)},setTimeout(){}}
  const page=fs.readFileSync('docs/index.html','utf8').split('<script>')[1].split('</script>')[0]
+ box.URLSearchParams=URLSearchParams
+ box.location.search='?lang=en'
+ const saved={}
+ box.localStorage={getItem:k=>saved[k],setItem:(k,v)=>saved[k]=v}
  vm.runInNewContext(page,box)
+ assert.equal(get('start').textContent,'Start tuning')
+ assert.equal(saved['tuner:lang'],'en')
+ assert(vm.runInNewContext('Object.keys(presets).every(k=>english[k])',box))
+ get('keys').children[1].onclick()
+ get('lang').onclick()
+ assert.equal(get('name').textContent,'A2')
+ assert.equal(get('mode').textContent,'手动锁弦')
+ assert.equal(saved['tuner:lang'],'zh')
+ get('lang').onclick()
+ vm.runInNewContext('display(110)',box)
+ assert.equal(get('hint').textContent,'In tune ✓')
+ console.log('English link, language preference, all presets and locked string passed')
  for(const title of Object.keys(dsp.presets)){
   get('inst').value=title;get('inst').onchange()
   if(dsp.presets[title])assert.equal(get('keys').children.length,dsp.presets[title].split(' ').length)

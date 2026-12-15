@@ -1,0 +1,1 @@
+{"name": "Xianyin Tuner & Metronome", "short_name": "Xianyin", "lang": "en", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#f7efda", "theme_color": "#f7efda", "icons": [{"src": "icon-192.png", "type": "image/png", "sizes": "192x192"}, {"src": "icon-512.png", "type": "image/png", "sizes": "512x512"}]}

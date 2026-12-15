@@ -3,18 +3,18 @@
 <meta name="theme-color" content="#f7efda"><link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><title>弦音 · 调音器与节拍器</title>
 <style>/*STYLE*/</style>
 <main>
-<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 19Q1 1 6 4L16 10Q21 9 24 10L34 4Q39 3 36 19C45 41 -5 41 4 19Z" fill="#ffca85" stroke="#553b2a" stroke-width="2.3"/><path d="M11 20v3m18-3v3m-13 2q4 5 8 0" fill="none" stroke="#553b2a" stroke-linecap="round" stroke-width="2.6"/></svg>弦音</div>
-<nav><button id="tTab" class="on">调音器</button><button id="mTab">节拍器</button></nav></header>
+<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 19Q1 1 6 4L16 10Q21 9 24 10L34 4Q39 3 36 19C45 41 -5 41 4 19Z" fill="#ffca85" stroke="#553b2a" stroke-width="2.3"/><path d="M11 20v3m18-3v3m-13 2q4 5 8 0" fill="none" stroke="#553b2a" stroke-linecap="round" stroke-width="2.6"/></svg><span data-en="Xianyin">弦音</span></div><button id="lang" type="button">EN</button>
+<nav><button id="tTab" class="on" data-en="Tuner">调音器</button><button id="mTab" data-en="Metronome">节拍器</button></nav></header>
 <section id="tune">
 <div class="row"><select id="inst" aria-label="选择乐器与定弦"></select><select id="ref" aria-label="A4 标准频率"></select></div>
-<form id="edit" hidden><input id="notes" aria-label="自定义音名" placeholder="例如 D2 A2 D3 G3 A3 D4"><div class="row"><small>按弦序输入，空格分隔，G#0 至 C7</small><button>应用</button></div></form>
+<form id="edit" hidden><input id="notes" aria-label="自定义音名" placeholder="例如 D2 A2 D3 G3 A3 D4"><div class="row"><small data-en="Enter notes in string order, separated by spaces (G#0 to C7).">按弦序输入，空格分隔，G#0 至 C7</small><button data-en="Apply">应用</button></div></form>
 <div class="panel" id="face">
 <div class="scene"><!--tuner--><div class="readout"><span id="status">○ 待机</span>
 <div id="name" class="big">—</div><div id="goal"></div></div></div><div class="meter">
 <div class="scale"><i id="pin"></i></div><div class="row"><span>−50</span><span>0</span><span>+50</span></div>
 <div id="hint"></div><div id="value" class="sub"></div></div>
 </div>
-<div class="row"><small id="mode"></small><button id="auto">恢复自动</button></div>
+<div class="row"><small id="mode"></small><button id="auto" data-en="Auto">恢复自动</button></div>
 <div id="keys"></div>
 <div class="controls"><button id="hear" class="play">▷ 参考音</button><button id="start" class="go">开始调音</button></div>
 <span id="standard" style="text-align:center"></span><footer id="help"></footer>
@@ -24,12 +24,12 @@
 <input type="number" id="bpm" class="big" min="30" max="260" value="100" aria-label="每分钟拍数">
 <b>BPM</b></div></div><div class="meter"><div id="unit" class="sub"></div><div id="lights"></div></div></div>
 <div class="row"><button id="minus">− 1</button><input type="range" aria-label="速度" id="range" min="30" max="260" value="100"><button id="plus">＋ 1</button></div>
-<div class="row"><select id="sig" style="width:45%" aria-label="拍号"><option>2/4</option><option>3/4</option><option selected>4/4</option><option>5/4</option><option>6/8</option><option>7/4</option></select><label class="row"><input type="checkbox" id="accent" checked>首拍重音</label></div>
-<div class="controls"><button id="tap" class="play">点按测速</button><button id="run" class="go">开始节拍</button></div>
+<div class="row"><select id="sig" style="width:45%" aria-label="拍号"><option>2/4</option><option>3/4</option><option selected>4/4</option><option>5/4</option><option>6/8</option><option>7/4</option></select><label class="row"><input type="checkbox" id="accent" checked><span data-en="Accent beat 1">首拍重音</span></label></div>
+<div class="controls"><button id="tap" class="play" data-en="Tap tempo">点按测速</button><button id="run" class="go">开始节拍</button></div>
 <footer id="tapInfo">跟着音乐连续点按，取最近几拍的平均速度。</footer>
 </section>
 <p id="warn" role="alert"></p>
-<details><summary id="offline">离线使用说明</summary>首次联网打开，等到显示「离线可用」。用 Safari 分享菜单或 Chrome 菜单添加到主屏幕，再从主屏幕联网打开一次。清除缓存后需重新联网。麦克风声音只在本机处理。<br>手写字形源自小赖字体 · <a href="./OFL.txt">字体许可</a></details>
+<details><summary id="offline">离线使用说明</summary><span data-en="Wait for “Offline ready”. Add this page to your home screen in Safari or Chrome and open it once while online. If the cache is cleared, reconnect to download it again. Microphone audio stays on your device.">首次联网打开，等到显示「离线可用」。用 Safari 分享菜单或 Chrome 菜单添加到主屏幕，再从主屏幕联网打开一次。清除缓存后需重新联网。麦克风声音只在本机处理。</span><br><span data-en="Xiaolai font · ">手写字形源自小赖字体 · </span><a href="./OFL.txt" data-en="Font license">字体许可</a></details>
 </main><script>
 /*CODE*/
 </script></html>

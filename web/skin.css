@@ -94,3 +94,18 @@ details a{color:var(--pine)}
 #keys button{white-space:nowrap}
 @media(max-width:355px){#keys button{font-size:18px}#goal{font-size:14px;padding:3px 6px}}
 @media(max-width:410px){#keys button{font-size:clamp(16px,5.35vw,22px)}}
+header{display:grid;grid-template-columns:1fr auto;gap:12px}
+nav{grid-column:1/-1}
+#lang{min-width:61px;min-height:38px;padding:4px 13px;font-size:18px;background:#d9ebd6}
+:lang(en) .brand{letter-spacing:0}
+html[lang=en] .controls button{font-size:clamp(15px,4.2vw,19px);letter-spacing:0;padding-inline:5px}
+html[lang=en] #met .controls button{flex:1}
+html[lang=en] #goal{font-size:clamp(11px,3.3cqw,15px);padding:4px 6px}
+html[lang=en] #hint{font-size:clamp(15px,4.35vw,19px);letter-spacing:0}
+html[lang=en] #sig{max-width:34%}
+html[lang=en] label{font-size:15px}
+html[lang=en] #mode,html[lang=en] footer,html[lang=en] details,html[lang=en] #unit{font-size:14px}
+html[lang=en] #inst{font-size:15px}
+html[lang=en] #ref{font-size:15px;flex-basis:94px}
+html[lang=en] #keys small{font-size:13px}
+@media(min-width:440px){header{display:flex}#lang{order:3;min-width:48px;padding-inline:7px}nav button{font-size:16px;padding-inline:10px}.brand{font-size:26px}}

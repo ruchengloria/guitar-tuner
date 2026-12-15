@@ -1,3 +1,7 @@
+[Open Xianyin in English](https://ruchengloria.github.io/guitar-tuner/?lang=en) · [中文](https://ruchengloria.github.io/guitar-tuner/?lang=zh)
+
+Switch languages with the button in the header. Your device remembers the last choice. Both languages work offline after the initial download.
+
 # 弦音 · 调音器与节拍器
 
 [打开弦音](https://ruchengloria.github.io/guitar-tuner/) · 手机和电脑均可使用，无需账号。音频仅在本机处理。
