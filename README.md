@@ -20,4 +20,4 @@
 
 使用 Node.js 运行 `node build.js` 和 `node test.js`。web 目录包含页面、检测算法和交互逻辑。更新网页时更换 docs/sw.js 的版本号，将 docs 的内容发布到 gh-pages 根目录。mini 目录单独保留早期小红书六弦吉他实验版。
 
-MIT License
+代码与插画采用 MIT License。界面字体为 [小赖字体](https://github.com/lxgw/kose-font) 的精简版，遵循 [SIL OFL 1.1](docs/OFL.txt)。

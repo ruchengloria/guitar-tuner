@@ -12,7 +12,7 @@ for(const [label,group] of Object.entries(bank)){
 }
 inst.value=read('inst',Object.keys(presets)[0])
 if(!inst.value)inst.selectedIndex=0
-for(let hz=415;hz<=466;hz++)ref.add(new Option(hz,hz))
+for(let hz=415;hz<=466;hz++)ref.add(new Option(hz+' Hz',hz))
 ref.value=read('ref',440)
 $('notes').value=read('custom','D2 A2 D3 G3 A3 D4')
 function freq(m){return +ref.value*2**((m-69)/12)}
@@ -29,7 +29,7 @@ function display(f){
  const target=name?midi(name):0,c=Math.round((m-target)*100)
  const ok=!!f&&Math.abs(c)<=5
  $('face').classList.toggle('ok',ok)
- $('name').textContent=name||'—'
+ $('name').textContent=name||'♫'
  $('goal').textContent=name?'目标 '+freq(target).toFixed(2)+' Hz':strings.length?'自动识别琴弦':'自动识别音名'
  $('pin').style.left=(f?50+Math.max(-50,Math.min(50,c)):50)+'%'
  $('hint').textContent=!f?'一次只奏一根弦':ok?'已调准 ✓':Math.abs(c)>150?'偏差较大，请核对弦和八度':c<0?'偏低 · 调高一点':'偏高 · 调低一点'
