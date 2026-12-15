@@ -1,47 +1,223 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f6f3ea"><link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><title>弦音 · 调音器与节拍器</title>
-<style>
-*{box-sizing:border-box}body{background:#f6f3ea;color:#18392e;margin:0;font:16px system-ui,sans-serif}main{width:min(100%,490px);padding:20px 18px 34px;margin:auto}header,.row,nav,.controls{display:flex;align-items:center;justify-content:space-between;gap:9px}header{font:bold 21px system-ui;margin-bottom:20px}small,details,footer{font:13px/1.65 system-ui;color:#536358}
-button,select,input{font:inherit;color:inherit;border:1px solid #deded2;background:#fffdf8;border-radius:14px;padding:11px;min-width:0;min-height:46px;accent-color:#367655}button,select{cursor:pointer;font-weight:600}button:active{transform:scale(.97)}nav{background:#e6e6da;border-radius:18px;padding:4px;margin-bottom:16px}nav button{border:0;background:none;flex:1}nav .on,.active,.play{color:white;background:#203d33}select{width:100%}#ref{width:78px;font-size:15px}
-.panel{background:linear-gradient(150deg,#284d40,#10251e);color:#fffaeb;border-radius:28px;text-align:center;padding:20px 24px;margin:14px 0;box-shadow:0 8px 16px #19382b18;font-variant-numeric:tabular-nums}
-.panel .row,.sub{color:#c3d6cb;font-size:14px}.big{font:bold 84px/1.15 Georgia,serif;letter-spacing:-3px}#hint{font-weight:600;color:#ffc194;margin:14px 0 5px}.ok #hint,.ok .big{color:#c2f483}
-.scale{position:relative;height:42px;margin:22px 0 5px;background:linear-gradient(90deg,transparent 45%,#cef88833 45% 55%,transparent 55%),repeating-linear-gradient(90deg,#adc2af 0 1px,transparent 1px 2.5%) center/100% 14px no-repeat,repeating-linear-gradient(90deg,#d0e1d4 0 1px,transparent 1px 12.5%) center/100% 30px no-repeat}
-#pin{position:absolute;left:50%;width:4px;background:#ffa46e;border-radius:5px;height:100%;margin-left:-2px;transition:left .09s}.ok #pin{background:#c2f483}
-#keys{display:grid;gap:6px;margin:8px 0 14px}#keys button{padding:10px 0;font-size:18px}#keys small{display:block;color:inherit;font-size:12px;font-weight:400}#auto{background:none;border:0;font-size:14px;text-decoration:underline}
-.controls button{flex:1;border:0;border-radius:28px;min-height:54px}.controls .go,.go{background:#b6ee79;flex:1.6;font-weight:700}
-details,footer{text-align:center;margin-top:18px}summary{cursor:pointer}#warn{color:#a04421;text-align:center;font-size:14px}#bpm{background:none;color:inherit;text-align:center;width:100%;border:none;appearance:textfield;padding:8px 0}#bpm::-webkit-inner-spin-button{appearance:none}
-#lights{display:flex;justify-content:center;gap:12px;margin:22px auto 10px}#lights i{background:#557466;width:25px;height:25px;border-radius:50%}#lights .lit{background:#c2f483;box-shadow:0 0 15px #b6ee7969}#lights .strong{background:#ffad74}#range{width:100%}#met .controls{margin-top:20px}#edit input{width:100%;margin:8px 0}
+<html lang="zh-CN"><link rel="preload" href="./shore.woff2" as="font" type="font/woff2" crossorigin><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7efda"><link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><title>弦音 · 调音器与节拍器</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#493931;--paper:#fff9e9;--pine:#215f58;--edge:#644939;--dim:#776352;--peach:#ffae72}
+body{background-color:#f7efda;background-image:linear-gradient(90deg,#b59a6520 1px,transparent 1px),linear-gradient(#b59a6520 1px,transparent 1px);background-size:24px 24px;margin:0;color:var(--ink);font:16px/1.45 ui-rounded,"PingFang SC",system-ui,sans-serif}
+main{width:min(100%,496px);margin:auto;padding:20px 16px 30px}
+header,nav,.row,.controls{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin-bottom:18px}
+.brand{display:flex;align-items:center;font:bold 26px Georgia,serif;letter-spacing:2px;gap:6px}
+.brand svg{width:37px}
+button,input,select{font:inherit;min-width:0;min-height:44px;border:1.6px solid var(--edge);border-radius:15px;background:var(--paper);color:inherit;padding:8px 11px;accent-color:var(--pine)}
+button,select{cursor:pointer;font-weight:650;box-shadow:0 3px 0 #70523c;transition:transform .15s}
+button:active{transform:translateY(2px);box-shadow:none}
+button:focus-visible,select:focus-visible{outline:3px solid #317f9b;outline-offset:3px}
+nav{border:1.6px solid var(--edge);border-radius:25px;background:#eadbbd;gap:0;padding:3px}
+nav button{min-height:36px;border:0;box-shadow:none;border-radius:22px;background:none;padding:7px 15px;font-size:15px}
+nav .on,.active{background:var(--pine);color:#fff8df}
+select{width:100%;font-size:15px}
+#ref{width:86px}
+.panel{border:2px solid var(--edge);border-radius:27px 25px 23px 26px;overflow:hidden;background:var(--paper);box-shadow:0 4px 0 #b29069,0 8px 14px #633b2415;text-align:center;margin:19px 0 10px;font-variant-numeric:tabular-nums;padding-bottom:17px}
+.scene{position:relative;container-type:inline-size}
+.shore{display:block;width:100%;margin-bottom:-4.5%}
+.readout{position:absolute;top:8%;left:4%;width:43%;color:#363830}
+.big{font:bold 17cqw/1.05 Georgia,serif;letter-spacing:-.05em;text-shadow:1px 2px #fff6dc}
+#name{margin:1cqw 0}
+#goal,#status,#pulse,#standard{font-size:clamp(12px,3.55cqw,16px);font-weight:650}
+#goal{background:#fff7dded;border-radius:18px;display:inline-block;padding:3px 10px}
+#standard,#unit{display:block;font-size:13px;color:var(--dim);margin-top:10px}
+.meter{position:relative;background:var(--paper);border-top:2px solid var(--edge);border-radius:18px 18px 0 0;padding:18px 8% 0}
+.scale{position:relative;height:36px;background:linear-gradient(90deg,transparent 45%,#addab8 45% 55%,transparent 55%),repeating-linear-gradient(90deg,#a58262 0 1px,transparent 1px 2.5%) center/100% 12px no-repeat,repeating-linear-gradient(90deg,#684c38 0 2px,transparent 2px 12.5%) center/100% 26px no-repeat}
+#pin{position:absolute;left:50%;width:4px;background:#c64a28;border-radius:4px;height:100%;margin-left:-2px;transition:left .1s}
+#pin:before{content:'';position:absolute;width:12px;height:12px;background:inherit;border:1.5px solid var(--ink);border-radius:50% 50% 50% 0;transform:rotate(-45deg);top:-8px;left:-5px}
+.meter .row,small,footer,details,.sub{font-size:13px;color:var(--dim)}
+#hint{font-size:19px;font-weight:750;margin:6px 0 2px}
+.ok #hint,.ok .big{color:var(--pine)}.ok #pin{background:var(--pine)}
+#keys{display:grid;gap:7px;margin:4px 0 19px}
+#keys button{padding:8px 0;font:bold 20px Georgia,serif;border-radius:15px 14px 16px 13px}
+#keys small{display:block;font:12px/1.6 system-ui;color:inherit}
+#auto{font-size:14px;color:var(--pine);border:none;box-shadow:none;background:none}
+#mode{padding:10px 0}
+.controls button{flex:1;min-height:53px;border-radius:24px;font-size:17px}
+.controls .go{background:var(--peach);flex:1.6}
+.play{background:#d9ebd6}
+footer,details{text-align:center;margin-top:16px;line-height:1.65}summary{cursor:pointer;color:var(--pine)}
+#warn{color:#9a3724;text-align:center;font-size:14px}
+#bpm{background:none;border:0;font-size:16cqw;padding:0;width:100%;text-align:center;appearance:textfield}#bpm::-webkit-inner-spin-button{appearance:none}
+#lights{display:flex;justify-content:center;gap:12px;margin:12px 0 0}
+#lights i{width:24px;height:24px;border:1.5px solid var(--edge);border-radius:50%;background:#efdfbd}
+#lights .lit{background:#4e9d87;transform:translateY(-4px)}#lights .strong{background:#ff935d}
+#met .panel{margin-bottom:24px}#met .row{margin:18px 0}#range{width:100%}
+#edit input{width:100%;margin:10px 0}
 [hidden]{display:none!important}
+.eyes,.head,.kitty,.tail,.music{transform-box:fill-box;transform-origin:center}
+.head{transform-origin:50% 90%;animation:sway 5s ease-in-out infinite}
+.eyes{animation:blink 5.8s infinite}
+.smile,.ok .eyes{display:none}.ok .smile{display:block}
+.tail{transform-origin:left bottom;animation:wave 3.4s ease-in-out infinite}
+.music{animation:float 3s infinite ease-in-out}.drift{animation:drift 17s infinite alternate ease-in-out}
+.ok .head{animation:nod .55s ease-out}
+#met .kitty{transform-origin:bottom;transition:transform .09s}
+#met:has(.lit:nth-child(odd)) .kitty{transform:translateY(3px) rotate(-4deg)}
+#met:has(.lit:nth-child(even)) .kitty{transform:rotate(3deg)}
+@keyframes blink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
+@keyframes sway{50%{transform:rotate(3deg) translateY(1.5px)}}
+@keyframes nod{50%{transform:translateY(-5px) rotate(-5deg)}}
+@keyframes wave{50%{transform:rotate(-10deg)}}
+@keyframes float{0%,100%{opacity:0;transform:translate(-4px,7px)}40%,65%{opacity:1}90%{transform:translate(6px,-12px);opacity:0}}
+@keyframes drift{to{transform:translateX(13px)}}
+@media(max-width:370px){main{padding:14px 10px}.brand{font-size:22px}nav button{padding:6px 10px}#keys{gap:4px}#keys button{font-size:17px}}
+@media(min-width:620px){main{margin:3vh auto;padding:25px;background:#fff7e6;border:2px solid #77543e;border-radius:32px;box-shadow:0 6px #caa77d,0 16px 36px #65462822}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#met .kitty{transform:none!important}}
+.readout{top:5%;line-height:1.2}
+#name{font-size:16cqw}
+#goal{white-space:nowrap}
+#ref{flex:0 0 99px}
+#met .readout b{display:inline-block;font-size:13px;padding:2px 10px;background:#fff7dded;border-radius:16px}
+#bpm{display:block;line-height:1.08}
+@media(max-width:350px){#name,#bpm{font-size:14cqw}}
+@font-face{font-family:Shore;src:url('./shore.woff2') format('woff2');font-display:swap}
+body{font-family:Shore,"Yuanti SC","PingFang SC",sans-serif}
+.brand{font:700 32px/1.1 Shore,"Yuanti SC",sans-serif;letter-spacing:1px;transform:rotate(-3deg)}
+nav button{font-size:18px;line-height:1.2}
+#keys button{font:700 23px/1.1 Shore,system-ui,sans-serif}
+#keys small{font:15px/1.3 Shore,sans-serif}
+#hint,.controls button{font-size:21px;letter-spacing:1px}
+#status,#goal,#pulse{font-size:clamp(15px,4cqw,19px)}
+.big{font-family:Shore,system-ui,sans-serif;letter-spacing:.01em}
+#name{font-size:17cqw}
+select{font-size:17px}
+small,footer,details,.sub,.meter .row,#standard,#unit,#auto{font-size:16px}
+footer,details{line-height:1.45;margin-top:10px}
+#ref{flex-basis:108px}
+@media(max-width:370px){.brand{font-size:26px}nav button{font-size:16px}#keys button{font-size:20px}.controls button{font-size:18px}#name{font-size:15cqw}}
+details a{color:var(--pine)}
+#keys button,#name,#bpm,.sub,#goal{font-variant-numeric:tabular-nums}
+#keys button{white-space:nowrap}
+@media(max-width:355px){#keys button{font-size:18px}#goal{font-size:14px;padding:3px 6px}}
+@media(max-width:410px){#keys button{font-size:clamp(16px,5.35vw,22px)}}
 </style>
 <main>
-<header>∿ 弦音 <small>调音器 &amp; 节拍器</small></header>
-<nav><button id="tTab" class="on">调音器</button><button id="mTab">节拍器</button></nav>
+<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 19Q1 1 6 4L16 10Q21 9 24 10L34 4Q39 3 36 19C45 41 -5 41 4 19Z" fill="#ffca85" stroke="#553b2a" stroke-width="2.3"/><path d="M11 20v3m18-3v3m-13 2q4 5 8 0" fill="none" stroke="#553b2a" stroke-linecap="round" stroke-width="2.6"/></svg>弦音</div>
+<nav><button id="tTab" class="on">调音器</button><button id="mTab">节拍器</button></nav></header>
 <section id="tune">
 <div class="row"><select id="inst" aria-label="选择乐器与定弦"></select><select id="ref" aria-label="A4 标准频率"></select></div>
 <form id="edit" hidden><input id="notes" aria-label="自定义音名" placeholder="例如 D2 A2 D3 G3 A3 D4"><div class="row"><small>按弦序输入，空格分隔，G#0 至 C7</small><button>应用</button></div></form>
 <div class="panel" id="face">
-<div class="row"><span id="status">○ 待机</span><span id="standard"></span></div>
-<div id="name" class="big">—</div><div id="goal"></div>
+<div class="scene"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" class="shore" aria-hidden="true">
+<defs>
+ <linearGradient id="day" x2="0" y2="1"><stop stop-color="#a2d9e4"/><stop offset=".72" stop-color="#ffedc6"/></linearGradient>
+ <g id="leaf"><path fill="#436f53" d="M0 0Q8 -20 29 -14Q21 3 0 0"/><path fill="#8fac5d" d="M0 0Q9 -16 28 -14Z"/></g>
+ <g id="cloud" fill="#fff9e8"><path d="M0 3q4-6 17-7q2-8 12-6q5-17 19-12q13-14 24 5q11-2 15 11q15-3 25 6L60 4Z"/><path d="M20 7h41l-18 2zM83 5h35l-25 2z"/></g>
+</defs>
+<path fill="url(#day)" d="M0 0H400V180H0Z"/>
+<g class="drift"><use href="#cloud" transform="translate(129 57) scale(.8)"/><use href="#cloud" transform="translate(299 71)"/><use href="#cloud" transform="translate(-75 68) scale(1.25)"/></g>
+<g fill="none" stroke="#536568" stroke-linecap="round"><path d="M192 77q5-2 8 2q2-5 7-5m-34 12q4-2 6 1q1-3 5-4"/></g>
+<path fill="#90b8b1" d="M0 94q15-7 21-4l30 17 45 6 49-3 24-9 14 2 25-14 34 4 25-15 45 20 58-18 30 1v51H0Z"/>
+<path fill="#579a92" d="M0 97l44 6 41 13 119 3 38-18 83 4 30-13 45-7v41H0Z"/>
+<path fill="#75c6c2" d="M0 118h400v49H0Z"/><path fill="#519ea2" d="M0 130l79-2-46 5 212 1-69 4 116 3-292 15Z"/>
+<path fill="#eaf5dc" d="M4 119h254l-60 2-130-1zM160 125l33-1-9 2zM76 137l42-1-12 2zm108-4h30l-18 2zM13 127h49l-27 2zm327 2h60v2z"/>
+<g stroke="#5a5050" stroke-width="1.1" stroke-linejoin="round"><path fill="#fff5d3" d="M353 108l4-30h10l5 30Z"/><path fill="#dd6b48" stroke="none" d="M355 90h14l1 8h-16z"/><path fill="#fce6a1" d="M357 79v-9h10v9Z"/><path fill="#b95e43" d="M354 70l8-7 8 7Z"/><path d="M354 79h16m-8-16v-4m0 11v8m0 5v4"/></g>
+<path fill="#447862" d="M313 119q9-10 17-9q2-11 12-7q7-8 19-1q12-4 15-1q7-13 24-10v29Z"/>
+<path fill="#89a65e" d="M331 110q8-11 13-6q5-8 16-2l-14 3-4 5zm34-6q13-4 25-12l-5 9z"/>
+<path fill="#ce9060" stroke="#63493b" stroke-width="2" d="M-2 144Q148 142 242 144L402 143v40H-2Z"/>
+<path fill="#eeb880" d="M0 145h400v9L0 156Z"/>
+<path fill="none" stroke="#965d40" stroke-width="1.3" d="M0 157l400-2M15 151l61-1m-20 14 37-1m21-16 49 1m-24 6 46-1m-88-9-12 13v24m246-38 10 12v26m22-33 25 1m-211 13 95 1"/>
+<path fill="#9f6346" d="M172 150q52-9 146-5l41 6-55 3z"/>
+<g stroke="#503a32" stroke-linejoin="round" stroke-linecap="round">
+<path class="tail" fill="#edab5e" stroke-width="2.5" d="M305 133q29 9 36-11q6-17 14-12q13 6-2 26q-10 16-48 10Z"/>
+<g class="kitty" stroke-width="2.6">
+<path fill="#fff3d6" d="M237 143q1-41 23-48l36 1q29 7 28 46q-38 5-87 1Z"/>
+<path fill="#458b82" d="M242 111q27 21 70-4l3 9-17 6 6 18-16-14q-25 4-46-5Z"/>
+<g class="head">
+<path fill="#516466" d="M221 84Q203 13 277 11Q337 8 337 87L330 84Q330 19 276 19Q218 21 228 86Z"/>
+<path stroke-width="3" fill="#fff4d9" d="M226 62Q223 44 232 21Q237 13 263 34Q277 31 292 35Q315 16 319 24Q328 38 325 61C351 104 320 118 279 119Q222 121 218 91Q216 77 226 62Z"/>
+<path fill="#e9a15a" stroke="none" d="M228 60Q226 41 233 23Q238 16 263 36L277 34Q267 63 241 64Z M291 37Q314 19 318 25Q326 39 324 62L312 63Q296 57 291 37Z"/>
+<path fill="#f2a28a" stroke-width="1.5" d="M234 48l3-18 13 11m55 2 10-11 4 18"/>
+<path stroke="none" fill="#ebd4ab" d="M224 97Q257 124 327 98Q316 118 273 117Q234 116 224 97"/>
+<g fill="#f4ac91" stroke="none"><ellipse cx="240" cy="89" rx="9" ry="5"/><ellipse cx="304" cy="88" rx="9" ry="5"/></g>
+<g class="eyes" fill="#48362e" stroke="none"><ellipse cx="250" cy="77" rx="4" ry="5.5"/><ellipse cx="294" cy="77" rx="4" ry="5.5"/></g>
+<path class="smile" fill="none" d="M244 79q5-9 12-1m32 0q5-9 12 0"/>
+<path fill="none" stroke-width="2" d="M264 86q4 7 8 0q4 7 8-1m-8 1v-4m-2 0h4m-42 3-13-3m14 10-14 3m92-11 13-4m-13 11 13 3"/>
+<path fill="#4e6664" d="M226 60q-19-5-16 21q1 17 16 16Z M318 62q21-7 23 12q6 22-16 25Z"/>
+<path fill="#d96949" d="M221 58q-7 1-5 23q1 22 12 17l-1-38Z M315 61q-7 8 3 37q5 5 13-1q4-20-6-39Z"/>
+<path stroke="#ffbf83" fill="none" d="M321 64q4 7 5 22m-104-20v9"/>
+</g></g>
+<path fill="#fff2d2" stroke-width="2.3" d="M237 135q-16 16 0 17q24 4 20-9q-5-12-20-8Z M304 134q-16 5-9 16q29 7 28-4q0-13-19-12Z"/>
+<path fill="none" stroke-width="1.5" d="M239 146l-2 5m9-4-1 5m59-6-1 5m8-4v6"/>
+</g>
+<g class="music" fill="#554138"><path d="M192 39l13-4 2 14q-8 8-9 1q0-4 6-3l-1-7-8 2 1 11q-10 7-9 0q0-3 6-3Z"/></g>
+<g transform="translate(400 0) scale(-1 1)"><path fill="#42654e" d="M0 0h80q-14 11-26 9Q43 26 27 23Q19 39 0 39Z"/><use href="#leaf" transform="translate(40 3) rotate(47)"/><use href="#leaf" transform="translate(10 21) rotate(80)"/><use href="#leaf" transform="translate(21 15) rotate(54)"/></g>
+<g transform="translate(0 150)"><use href="#leaf" transform="rotate(-43) scale(1.5)"/><use href="#leaf" transform="rotate(-5) scale(1.3)"/><use href="#leaf" transform="rotate(32) scale(1.9)"/></g>
+</svg>
+<div class="readout"><span id="status">○ 待机</span>
+<div id="name" class="big">—</div><div id="goal"></div></div></div><div class="meter">
 <div class="scale"><i id="pin"></i></div><div class="row"><span>−50</span><span>0</span><span>+50</span></div>
-<div id="hint"></div><div id="value" class="sub"></div>
+<div id="hint"></div><div id="value" class="sub"></div></div>
 </div>
 <div class="row"><small id="mode"></small><button id="auto">恢复自动</button></div>
 <div id="keys"></div>
 <div class="controls"><button id="hear" class="play">▷ 参考音</button><button id="start" class="go">开始调音</button></div>
-<footer id="help"></footer>
+<span id="standard" style="text-align:center"></span><footer id="help"></footer>
 </section>
 <section id="met" hidden>
-<div class="panel"><div class="row"><span id="pulse">准备</span><span>BPM</span></div>
+<div class="panel"><div class="scene"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" class="shore" aria-hidden="true">
+<defs>
+ <linearGradient id="met-day" x2="0" y2="1"><stop stop-color="#a2d9e4"/><stop offset=".72" stop-color="#ffedc6"/></linearGradient>
+ <g id="met-leaf"><path fill="#436f53" d="M0 0Q8 -20 29 -14Q21 3 0 0"/><path fill="#8fac5d" d="M0 0Q9 -16 28 -14Z"/></g>
+ <g id="met-cloud" fill="#fff9e8"><path d="M0 3q4-6 17-7q2-8 12-6q5-17 19-12q13-14 24 5q11-2 15 11q15-3 25 6L60 4Z"/><path d="M20 7h41l-18 2zM83 5h35l-25 2z"/></g>
+</defs>
+<path fill="url(#met-day)" d="M0 0H400V180H0Z"/>
+<g class="drift"><use href="#met-cloud" transform="translate(129 57) scale(.8)"/><use href="#met-cloud" transform="translate(299 71)"/><use href="#met-cloud" transform="translate(-75 68) scale(1.25)"/></g>
+<g fill="none" stroke="#536568" stroke-linecap="round"><path d="M192 77q5-2 8 2q2-5 7-5m-34 12q4-2 6 1q1-3 5-4"/></g>
+<path fill="#90b8b1" d="M0 94q15-7 21-4l30 17 45 6 49-3 24-9 14 2 25-14 34 4 25-15 45 20 58-18 30 1v51H0Z"/>
+<path fill="#579a92" d="M0 97l44 6 41 13 119 3 38-18 83 4 30-13 45-7v41H0Z"/>
+<path fill="#75c6c2" d="M0 118h400v49H0Z"/><path fill="#519ea2" d="M0 130l79-2-46 5 212 1-69 4 116 3-292 15Z"/>
+<path fill="#eaf5dc" d="M4 119h254l-60 2-130-1zM160 125l33-1-9 2zM76 137l42-1-12 2zm108-4h30l-18 2zM13 127h49l-27 2zm327 2h60v2z"/>
+<g stroke="#5a5050" stroke-width="1.1" stroke-linejoin="round"><path fill="#fff5d3" d="M353 108l4-30h10l5 30Z"/><path fill="#dd6b48" stroke="none" d="M355 90h14l1 8h-16z"/><path fill="#fce6a1" d="M357 79v-9h10v9Z"/><path fill="#b95e43" d="M354 70l8-7 8 7Z"/><path d="M354 79h16m-8-16v-4m0 11v8m0 5v4"/></g>
+<path fill="#447862" d="M313 119q9-10 17-9q2-11 12-7q7-8 19-1q12-4 15-1q7-13 24-10v29Z"/>
+<path fill="#89a65e" d="M331 110q8-11 13-6q5-8 16-2l-14 3-4 5zm34-6q13-4 25-12l-5 9z"/>
+<path fill="#ce9060" stroke="#63493b" stroke-width="2" d="M-2 144Q148 142 242 144L402 143v40H-2Z"/>
+<path fill="#eeb880" d="M0 145h400v9L0 156Z"/>
+<path fill="none" stroke="#965d40" stroke-width="1.3" d="M0 157l400-2M15 151l61-1m-20 14 37-1m21-16 49 1m-24 6 46-1m-88-9-12 13v24m246-38 10 12v26m22-33 25 1m-211 13 95 1"/>
+<path fill="#9f6346" d="M172 150q52-9 146-5l41 6-55 3z"/>
+<g stroke="#503a32" stroke-linejoin="round" stroke-linecap="round">
+<path class="tail" fill="#edab5e" stroke-width="2.5" d="M305 133q29 9 36-11q6-17 14-12q13 6-2 26q-10 16-48 10Z"/>
+<g class="kitty" stroke-width="2.6">
+<path fill="#fff3d6" d="M237 143q1-41 23-48l36 1q29 7 28 46q-38 5-87 1Z"/>
+<path fill="#458b82" d="M242 111q27 21 70-4l3 9-17 6 6 18-16-14q-25 4-46-5Z"/>
+<g class="head">
+<path fill="#516466" d="M221 84Q203 13 277 11Q337 8 337 87L330 84Q330 19 276 19Q218 21 228 86Z"/>
+<path stroke-width="3" fill="#fff4d9" d="M226 62Q223 44 232 21Q237 13 263 34Q277 31 292 35Q315 16 319 24Q328 38 325 61C351 104 320 118 279 119Q222 121 218 91Q216 77 226 62Z"/>
+<path fill="#e9a15a" stroke="none" d="M228 60Q226 41 233 23Q238 16 263 36L277 34Q267 63 241 64Z M291 37Q314 19 318 25Q326 39 324 62L312 63Q296 57 291 37Z"/>
+<path fill="#f2a28a" stroke-width="1.5" d="M234 48l3-18 13 11m55 2 10-11 4 18"/>
+<path stroke="none" fill="#ebd4ab" d="M224 97Q257 124 327 98Q316 118 273 117Q234 116 224 97"/>
+<g fill="#f4ac91" stroke="none"><ellipse cx="240" cy="89" rx="9" ry="5"/><ellipse cx="304" cy="88" rx="9" ry="5"/></g>
+<g class="eyes" fill="#48362e" stroke="none"><ellipse cx="250" cy="77" rx="4" ry="5.5"/><ellipse cx="294" cy="77" rx="4" ry="5.5"/></g>
+<path class="smile" fill="none" d="M244 79q5-9 12-1m32 0q5-9 12 0"/>
+<path fill="none" stroke-width="2" d="M264 86q4 7 8 0q4 7 8-1m-8 1v-4m-2 0h4m-42 3-13-3m14 10-14 3m92-11 13-4m-13 11 13 3"/>
+<path fill="#4e6664" d="M226 60q-19-5-16 21q1 17 16 16Z M318 62q21-7 23 12q6 22-16 25Z"/>
+<path fill="#d96949" d="M221 58q-7 1-5 23q1 22 12 17l-1-38Z M315 61q-7 8 3 37q5 5 13-1q4-20-6-39Z"/>
+<path stroke="#ffbf83" fill="none" d="M321 64q4 7 5 22m-104-20v9"/>
+</g></g>
+<path fill="#fff2d2" stroke-width="2.3" d="M237 135q-16 16 0 17q24 4 20-9q-5-12-20-8Z M304 134q-16 5-9 16q29 7 28-4q0-13-19-12Z"/>
+<path fill="none" stroke-width="1.5" d="M239 146l-2 5m9-4-1 5m59-6-1 5m8-4v6"/>
+</g>
+<g class="music" fill="#554138"><path d="M192 39l13-4 2 14q-8 8-9 1q0-4 6-3l-1-7-8 2 1 11q-10 7-9 0q0-3 6-3Z"/></g>
+<g transform="translate(400 0) scale(-1 1)"><path fill="#42654e" d="M0 0h80q-14 11-26 9Q43 26 27 23Q19 39 0 39Z"/><use href="#met-leaf" transform="translate(40 3) rotate(47)"/><use href="#met-leaf" transform="translate(10 21) rotate(80)"/><use href="#met-leaf" transform="translate(21 15) rotate(54)"/></g>
+<g transform="translate(0 150)"><use href="#met-leaf" transform="rotate(-43) scale(1.5)"/><use href="#met-leaf" transform="rotate(-5) scale(1.3)"/><use href="#met-leaf" transform="rotate(32) scale(1.9)"/></g>
+</svg>
+<div class="readout"><span id="pulse">准备</span>
 <input type="number" id="bpm" class="big" min="30" max="260" value="100" aria-label="每分钟拍数">
-<div id="unit" class="sub"></div><div id="lights"></div></div>
+<b>BPM</b></div></div><div class="meter"><div id="unit" class="sub"></div><div id="lights"></div></div></div>
 <div class="row"><button id="minus">− 1</button><input type="range" aria-label="速度" id="range" min="30" max="260" value="100"><button id="plus">＋ 1</button></div>
 <div class="row"><select id="sig" style="width:45%" aria-label="拍号"><option>2/4</option><option>3/4</option><option selected>4/4</option><option>5/4</option><option>6/8</option><option>7/4</option></select><label class="row"><input type="checkbox" id="accent" checked>首拍重音</label></div>
 <div class="controls"><button id="tap" class="play">点按测速</button><button id="run" class="go">开始节拍</button></div>
 <footer id="tapInfo">跟着音乐连续点按，取最近几拍的平均速度。</footer>
 </section>
 <p id="warn" role="alert"></p>
-<details><summary id="offline">离线使用说明</summary>首次联网打开，等到显示「离线可用」。用 Safari 分享菜单或 Chrome 菜单添加到主屏幕，再从主屏幕联网打开一次。清除缓存后需重新联网。麦克风声音只在本机处理。</details>
+<details><summary id="offline">离线使用说明</summary>首次联网打开，等到显示「离线可用」。用 Safari 分享菜单或 Chrome 菜单添加到主屏幕，再从主屏幕联网打开一次。清除缓存后需重新联网。麦克风声音只在本机处理。<br>手写字形源自小赖字体 · <a href="./OFL.txt">字体许可</a></details>
 </main><script>
 const bank={
 '吉他':{
@@ -129,7 +305,7 @@ for(const [label,group] of Object.entries(bank)){
 }
 inst.value=read('inst',Object.keys(presets)[0])
 if(!inst.value)inst.selectedIndex=0
-for(let hz=415;hz<=466;hz++)ref.add(new Option(hz,hz))
+for(let hz=415;hz<=466;hz++)ref.add(new Option(hz+' Hz',hz))
 ref.value=read('ref',440)
 $('notes').value=read('custom','D2 A2 D3 G3 A3 D4')
 function freq(m){return +ref.value*2**((m-69)/12)}
@@ -146,7 +322,7 @@ function display(f){
  const target=name?midi(name):0,c=Math.round((m-target)*100)
  const ok=!!f&&Math.abs(c)<=5
  $('face').classList.toggle('ok',ok)
- $('name').textContent=name||'—'
+ $('name').textContent=name||'♫'
  $('goal').textContent=name?'目标 '+freq(target).toFixed(2)+' Hz':strings.length?'自动识别琴弦':'自动识别音名'
  $('pin').style.left=(f?50+Math.max(-50,Math.min(50,c)):50)+'%'
  $('hint').textContent=!f?'一次只奏一根弦':ok?'已调准 ✓':Math.abs(c)>150?'偏差较大，请核对弦和八度':c<0?'偏低 · 调高一点':'偏高 · 调低一点'

@@ -1,5 +1,5 @@
-const version='six-strings-v2'
-const files=['./','./index.html','./icon-192.png','./icon-512.png','./app.webmanifest']
+const version='six-strings-v4'
+const files=['./','./index.html','./icon-192.png','./icon-512.png','./app.webmanifest','./shore.woff2','./OFL.txt']
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(version)
   await cache.addAll(files.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})))
