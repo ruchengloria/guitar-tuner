@@ -53,6 +53,45 @@ for(let hz=415;hz<=466;hz++)ref.add(new Option(hz+' Hz',hz))
 ref.value=read('ref',440)
 $('notes').value=read('custom','D2 A2 D3 G3 A3 D4')
 function freq(m){return +ref.value*2**((m-69)/12)}
+// Keep the two strings in the same register so reference tones follow the display.
+const register=$('register')
+let ranges=[],autoRange=false
+function setupRange(title){
+ register.hidden=!title.startsWith('马头琴')
+ autoRange=false
+ if(register.hidden)return
+ ranges=[-1,0,1,2].map(o=>strings.map(s=>note(midi(s)+12*o)))
+ register.replaceChildren()
+ register.add(new Option(tr('自动匹配八度'),'auto'))
+ ranges.forEach(pair=>register.add(new Option(pair.join(' / '),pair.join(' '))))
+ const fixed=ranges.find(pair=>pair.join(' ')===read('range:'+title,'auto'))
+ autoRange=!fixed
+ register.value=fixed?fixed.join(' '):'auto'
+ if(fixed)strings=fixed
+}
+function matchRange(m){
+ // With a locked string, compare only octaves of that pitch class.
+ let best=strings,distance=Infinity
+ for(const pair of ranges){
+  for(let i=0;i<pair.length;i++){
+   if(lock>=0&&i!==lock)continue
+   const delta=Math.abs(m-midi(pair[i]))
+   if(delta<distance){best=pair;distance=delta}
+  }
+ }
+ if(best[0]===strings[0])return
+ strings=best
+ strings.forEach((s,i)=>{
+  const b=keys.children[i],label=b.children[0]
+  b.replaceChildren();b.textContent=s;b.append(label)
+ })
+ highlight(active)
+}
+register.onchange=()=>{
+ stopTone();save('range:'+inst.value,register.value)
+ const held=lock
+ setup();choose(held)
+}
 function highlight(i){
  active=i
  Array.from(keys.children).forEach((b,k)=>b.classList.toggle('active',k===i))
@@ -60,6 +99,7 @@ function highlight(i){
 }
 function display(f){
  const m=f?69+12*Math.log2(f/ref.value):0
+ if(f&&autoRange)matchRange(m)
  let i=lock
  if(i<0&&f&&strings.length)i=strings.reduce((j,s,k)=>Math.abs(m-midi(s))<Math.abs(m-midi(strings[j]))?k:j,0)
  const name=strings[i]||(f?note(Math.round(m)):'')
@@ -84,6 +124,7 @@ function setup(){
  $('edit').hidden=title!==custom
  const raw=title===custom?read('custom','D2 A2 D3 G3 A3 D4'):presets[title]
  strings=raw?raw.split(' '):[]
+ setupRange(title)
  keys.replaceChildren()
  const n=strings.length
  keys.style.gridTemplateColumns='repeat('+(n===8?4:Math.min(n||1,6))+',1fr)'
@@ -96,7 +137,7 @@ function setup(){
   b.append(num);b.onclick=()=>{stopTone();choose(i)};keys.append(b)
  })
  $('standard').textContent='A4 = '+ref.value+' Hz'
- $('help').textContent=(/马头琴|古琴|古筝|十二弦/.test(title)?tr('定弦仅供参考，请先核对琴型、音名和八度。'):!n?tr('按最近的半音显示偏差。也可选自定义定弦。'):tr('轻奏空弦，等指针稳定后微调。'))+tr(' 声音仅在本机处理。')
+ $('help').textContent=(autoRange?tr('拉一根空弦，自动匹配八度。若读数跳动，请在上方选定音区。'):/马头琴|古琴|古筝|十二弦/.test(title)?tr('定弦仅供参考，请先核对琴型、音名和八度。'):!n?tr('按最近的半音显示偏差。也可选自定义定弦。'):tr('轻奏空弦，等指针稳定后微调。'))+tr(' 声音仅在本机处理。')
  choose(-1)
 }
 $('edit').onsubmit=e=>{

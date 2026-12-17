@@ -1,4 +1,7 @@
 const english={
+ "马头琴八度":"Morin khuur octave",
+ "自动匹配八度":"Auto octave",
+ "拉一根空弦，自动匹配八度。若读数跳动，请在上方选定音区。":"Bow one open string. If the octave jumps, select a fixed range above.",
  "吉他": "Guitars",
  "低音": "Low",
  "弓弦": "Bowed strings",

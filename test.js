@@ -95,6 +95,43 @@ async function testPage(){
   get('inst').value=title;get('inst').onchange()
   if(dsp.presets[title])assert.equal(get('keys').children.length,dsp.presets[title].split(' ').length)
  }
+ const selectInstrument=title=>{get('inst').value=title;get('inst').onchange()}
+ const gc='马头琴 · G / C'
+ const checkPitch=(f,n,c)=>{
+  vm.runInNewContext('display('+f+')',box)
+  assert.equal(get('name').textContent,n)
+  assert.equal(parseInt(get('value').textContent.split('Hz')[1]),c)
+ }
+ for(const [title,low,high] of [[gc,43,48],['马头琴 · F / B♭',41,46]]){
+  selectInstrument(title)
+  assert.equal(get('register').value,'auto')
+  for(const shift of [0,12,-12,24])for(const base of [low,high])for(const cents of [-32,0,17]){
+   const m=base+shift
+   const hz=440*2**((m-69+cents/100)/12)
+   const signal=Float32Array.from({length:8192},(_,i)=>{
+    const p=2*Math.PI*hz*i/48000
+    return .16*Math.sin(p)+.27*Math.sin(2*p)+.12*Math.sin(3*p)+.07*Math.sin(4*p)
+   })
+   checkPitch(dsp.pitch(signal,48000),dsp.note(m),cents)
+  }
+ }
+ selectInstrument(gc)
+ get('keys').children[0].onclick()
+ checkPitch(196,'G3',0)
+ assert.equal(get('keys').children[1].textContent,'C4')
+ get('keys').children[1].onclick()
+ checkPitch(261.63,'C4',0)
+ assert.equal(get('hear').textContent,'▷ Play C4')
+ get('register').value='G2 C3';get('register').onchange()
+ checkPitch(261.63,'C3',1200)
+ selectInstrument('木吉他 · 标准')
+ assert(get('register').hidden)
+ checkPitch(196,'G3',0)
+ selectInstrument(gc)
+ assert.equal(get('register').value,'G2 C3')
+ get('register').value='auto';get('register').onchange()
+ checkPitch(261.63,'C4',0)
+ console.log('Morin khuur: 48 signal tests, auto octave, string lock, reference notes and fixed range passed')
  await get('start').onclick()
  get('mTab').onclick()
  assert(stopped)

@@ -7,6 +7,7 @@
 <nav><button id="tTab" class="on" data-en="Tuner">调音器</button><button id="mTab" data-en="Metronome">节拍器</button></nav></header>
 <section id="tune">
 <div class="row"><select id="inst" aria-label="选择乐器与定弦"></select><select id="ref" aria-label="A4 标准频率"></select></div>
+<select id="register" hidden aria-label="马头琴八度" style="margin-top:12px"></select>
 <form id="edit" hidden><input id="notes" aria-label="自定义音名" placeholder="例如 D2 A2 D3 G3 A3 D4"><div class="row"><small data-en="Enter notes in string order, separated by spaces (G#0 to C7).">按弦序输入，空格分隔，G#0 至 C7</small><button data-en="Apply">应用</button></div></form>
 <div class="panel" id="face">
 <div class="scene"><!--tuner--><div class="readout"><span id="status">○ 待机</span>
