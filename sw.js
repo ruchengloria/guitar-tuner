@@ -1,4 +1,4 @@
-const version='six-strings-v5'
+const version='six-strings-v6'
 const files=['./','./index.html','./icon-192.png','./icon-512.png','./app.webmanifest','./en.webmanifest','./shore.woff2','./OFL.txt']
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(version)
